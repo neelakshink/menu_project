@@ -1,0 +1,1 @@
+pip install streamlit openai speechrecognition gitpython transformers torch requests bs4 streamlit-webrtc opencv-python Pillow boto3 docker kubernetes google-generativeai paramiko

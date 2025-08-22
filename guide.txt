@@ -1,0 +1,45 @@
+We are going to add SSH connection capabilities to run tasks on a remote Linux machine (RHEL9).
+ The user will provide:
+   - SSH IP address
+   - SSH username
+   - SSH password or key (for simplicity, we'll use password)
+ We'll use the paramiko library for SSH connections.
+ We'll create a helper function to run commands via SSH.
+ Steps:
+   1. Add input fields for SSH connection details in the sidebar or in the respective sections.
+   2. Create a function `run_ssh_command` that uses paramiko to run a command on the remote machine.
+   3. Modify the existing task functions to use SSH when needed.
+ However, note that some tasks (like Docker, Kubernetes) might be running on the local machine or remote.
+ We'll design the remote execution for tasks that are intended to run on the remote Linux machine.
+ Important: We'll structure the SSH connection to be established per task (or store the connection in session state) but be cautious about connection limits.
+ Since we have multiple tasks that might require SSH, we'll:
+   - Let the user enter SSH details in a section (maybe in the sidebar or in each relevant task).
+   - Alternatively, we can have a global SSH configuration in the sidebar and then use that connection for all tasks.
+ However, maintaining a long-lived SSH connection in a Streamlit app might be tricky because of reruns and potential disconnections.
+ Approach:
+   We'll create a function that returns an SSH client connected with the given credentials.
+   We'll store the SSH connection parameters in session state and create a new connection when needed.
+ But note: Opening and closing connections for every command might be heavy, but it's safer.
+ Alternatively, we can have a button to "Connect to SSH" and then store the client in session state, but we must handle disconnects and timeouts.
+
+
+ - Git Tasks: Probably local (or could be remote) -> We'll skip remote for now.
+   - ML Tasks: Local, no change.
+   - Web Dev Tasks: Local, no change.
+   - AWS EC2: Uses boto3, which is cloud API, so no need for SSH.
+   - Docker, Kubernetes, Terraform: Can be run on the remote machine.
+   - Generative AI: Local, but the voice command execution might run on remote? We'll leave it local.
+ Implementation:
+   Step 1: Add SSH configuration in the sidebar.
+   Step 2: For Docker, Kubernetes, Terraform sections, add a checkbox to run on remote.
+   Step 3: Create `run_ssh_command` function.
+   Step 4: Create `run_command_remote` function.
+   Step 5: In the task functions for Docker, Kubernetes, Terraform, replace command execution with:
+        if run_remote:
+            run_command_remote(command, task_name)
+        else:
+            run_command_local(command, task_name)
+   We'll rename the existing `run_command` to `run_command_local` and adjust.
+ Let's do the code changes accordingly.
+ Due to the complexity and length, I'll show the critical changes.
+ Important: We must handle paramiko exceptions.
